@@ -1,0 +1,76 @@
+name: Build and Release
+
+on:
+  push:
+    branches: [main]
+    tags: ['*']
+  pull_request:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Set up Go
+        uses: actions/setup-go@v5
+        with:
+          go-version: '1.22'
+
+      - name: Set up Node
+        uses: actions/setup-node@v4
+        with:
+          node-version: '20'
+          cache: npm
+          cache-dependency-path: web/package-lock.json
+
+      - name: Build frontend
+        working-directory: web
+        run: |
+          npm ci
+          npm run build
+
+      - name: Test
+        run: go test ./...
+
+      - name: Build Linux ARMv5 binary
+        env:
+          CGO_ENABLED: '0'
+          GOOS: linux
+          GOARCH: arm
+          GOARM: '5'
+        run: go build -trimpath -ldflags "-s -w" -o pon_monitor .
+
+      - name: Package release assets
+        run: |
+          mkdir -p release-pkg
+          cp pon_monitor README.md LICENSE release-pkg/
+          cp -r deploy grafana release-pkg/
+          cd release-pkg
+          tar -czf ../MSG2200C_EPON_Monitor-linux-armv5.tar.gz *
+          zip -r ../MSG2200C_EPON_Monitor-linux-armv5.zip *
+
+      - name: Upload build artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: MSG2200C_EPON_Monitor-linux-armv5
+          path: |
+            pon_monitor
+            MSG2200C_EPON_Monitor-linux-armv5.tar.gz
+            MSG2200C_EPON_Monitor-linux-armv5.zip
+          if-no-files-found: error
+
+      - name: Publish GitHub Release
+        if: startsWith(github.ref, 'refs/tags/')
+        uses: softprops/action-gh-release@v2
+        with:
+          generate_release_notes: true
+          files: |
+            MSG2200C_EPON_Monitor-linux-armv5.tar.gz
+            MSG2200C_EPON_Monitor-linux-armv5.zip

@@ -1,0 +1,17 @@
+# Build outputs
+/pon_monitor
+/pon_monitor.exe
+/web/node_modules/
+/web/dist/*
+!/web/dist/.gitkeep
+
+# Logs and local files
+*.log
+*.local
+.DS_Store
+Thumbs.db
+
+# Editors
+.vscode/
+.idea/
+*.swp

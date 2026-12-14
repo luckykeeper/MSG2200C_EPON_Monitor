@@ -1,0 +1,24 @@
+{
+  "name": "msg2200c-pon-monitor-web",
+  "private": true,
+  "version": "1.0.0",
+  "description": "Web UI for MSG2200C EPON Monitor",
+  "license": "BSD-3-Clause",
+  "type": "module",
+  "scripts": {
+    "dev": "vite",
+    "build": "vite build",
+    "postbuild": "node -e \"require('fs').writeFileSync('dist/.gitkeep','')\"",
+    "preview": "vite preview"
+  },
+  "dependencies": {
+    "@ant-design/icons": "^5.5.2",
+    "antd": "^5.22.7",
+    "react": "^18.3.1",
+    "react-dom": "^18.3.1"
+  },
+  "devDependencies": {
+    "@vitejs/plugin-react": "^4.3.4",
+    "vite": "^5.4.11"
+  }
+}
